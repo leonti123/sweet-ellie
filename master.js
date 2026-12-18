@@ -1,6 +1,6 @@
 'use strict'
 // Режим мастера: Элеонора меняет тексты, фото, каталог и списки и публикует их на сайт.
-const MASTER_URL = ''
+const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1qlRWhELHaV1mktx2Xclhr_k3tKckqXKUELw9zhvzTd6WQXd/exec'
 
 ;(() => {
   const key = 'sweet-ellie-master-v1' + (MASTER_URL ? '' : '-demo')

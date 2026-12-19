@@ -214,7 +214,7 @@ form.onsubmit = async e => {
   if(!form.reportValidity()) return;
   const clean = s => s.trim().replace(/\s*\n\s*/g,'; ').replace(/\s+/g,' ');
   const data = {site:location.hostname, name:clean(client.value), phone:clean(phone.value), website:'',
-    details:['Макет sweet-ellie',...picked.values(),$('#day').value&&'К дате: '+$('#day').value.split('-').reverse().join('.'),$('#way').value].filter(Boolean).map(clean).join(', '),
+    details:['Сайт sladkaya-elli.ru',...picked.values(),$('#day').value&&'К дате: '+$('#day').value.split('-').reverse().join('.'),$('#way').value].filter(Boolean).map(clean).join(', '),
     comment:clean($('#comment').value)};
   send.disabled = true; statusBox.textContent = 'Отправляем…';
   try{

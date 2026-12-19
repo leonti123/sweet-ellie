@@ -46,7 +46,7 @@ function renderContacts(){
   const c = site.contacts;
   for(const a of $$('a[href^="tel:"]')) a.href = telHref(c.phone);
   for(const node of $$('[data-c]')) if(node !== document.activeElement) node.textContent = c[node.dataset.c];
-  for(const a of $$('[data-l]')) a.href = c[a.dataset.l];
+  for(const a of $$('[data-l]')){ const v = c[a.dataset.l] || ''; a.hidden = !v; if(v) a.href = v; }
   $('#footVk').textContent = c.vk.replace(/^https?:\/\//,'');
 }
 function renderPhotos(){

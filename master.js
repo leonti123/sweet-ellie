@@ -181,6 +181,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     site = restore ? draft.site : structuredClone(original)
     base = restore ? draft.base : original
     files = restore ? draft.files : {}
+    for (const obj of [site,base]) for (const k of ['texts','contacts']) for (const n in original[k]) if (!(n in obj[k])) obj[k][n] = original[k][n]
     if (site.rev===original.rev) {
       for (const path of referenced(original)) delete files[path]
     }
@@ -427,6 +428,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     field(body,'Телефон',site.contacts,'phone',renderContacts,'tel')
     field(body,'Ссылка «Написать в ВК»',site.contacts,'message',renderContacts,'url')
     field(body,'Ссылка на группу ВКонтакте',site.contacts,'vk',renderContacts,'url')
+    field(body,'Ссылка на профиль MAX (можно оставить пустой, тогда кнопки не будет)',site.contacts,'max',renderContacts,'url')
   }
   function prices() {
     const body = page('Цены козуль в расчёте',menuPage)
@@ -549,7 +551,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     }
     const c = site.contacts
     if (!/^[78]?\d{10}$/.test(c.phone.replace(/\D/g,'')) || !/^\+?[\d\s()-]+$/.test(c.phone) ||
-        [c.vk,c.message].some(v=>!/^https:\/\/[^/\s]+(?:\/\S*)?$/i.test(v))) {
+        [c.vk,c.message,...(c.max?[c.max]:[])].some(v=>!/^https:\/\/[^/\s]+(?:\/\S*)?$/i.test(v))) {
       contacts()
       message('Проверьте телефон и ссылки. Ссылки начинаются с https://')
       return false

@@ -1,5 +1,5 @@
 'use strict'
-const LEAD_URL = "https://script.google.com/macros/s/AKfycby3_mdaCfx-Kv0MWD1RiwXnmTO47GtAS9zrH0WZsPcyeEGYHIRrXQjAU_EtMCfIypOW/exec";
+const LEAD_URL = "https://script.google.com/macros/s/AKfycbz7LjVYvkACwFHVJ7r-yOKifrQKm6rBW7e-d-ry6blUGcJ7VyA4YrdFCp2-v5-thGHiiA/exec";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const rub = n => Math.round(n).toLocaleString('ru-RU').replace(/\u00a0/g,' ') + ' ₽';
 const num = s => Number(String(s).replace(/[^\d.,]/g,'').replace(',','.')) || 0;

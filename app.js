@@ -220,7 +220,7 @@ form.onsubmit = async e => {
   try{
     const r = await fetch(LEAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});
     if(!r.ok || !(await r.json()).ok) throw Error();
-    statusBox.textContent = 'Спасибо, заявка принята! Элеонора свяжется с вами.';
+    statusBox.textContent = 'Спасибо, заявка принята! Элеонора свяжется с вами.'; if(window.goal) goal('lead');
     form.reset(); picked.clear(); renderPicked(); renderCards();
   }catch{
     const c = site.contacts;

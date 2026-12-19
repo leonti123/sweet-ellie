@@ -18,6 +18,22 @@
 <link rel="stylesheet" href="style.css?v=18">
 <link rel="stylesheet" href="master.css?v=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23E0457B'/%3E%3Cpath d='M16 7c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z' fill='%23fff'/%3E%3C/svg%3E">
+<script>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=115214638', 'ym');
+ym(115214638, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+// Goals: lead = form sent, contact = click on a phone or messenger link
+window.goal = function(n, p){ try { ym(115214638, 'reachGoal', n, p); } catch (e) {} };
+document.addEventListener("click", function(e){
+  var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+  var h = a.getAttribute('href'), via =
+    /^tel:/.test(h) ? 'phone' : /wa\.me|whatsapp/.test(h) ? 'whatsapp' : /max\.ru/.test(h) ? 'max' :
+    /t\.me/.test(h) ? 'telegram' : /vk\.me|vk\.(ru|com)\/im/.test(h) ? 'vk-msg' : '';
+  if (via) goal("contact", {via: via});
+});
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/115214638" style="position:absolute; left:-9999px;" alt=""></div></noscript>
 </head>
 <body>
 
@@ -297,7 +313,7 @@
 </dialog>
 
 <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 <script src="master.js?v=3"></script>
 </body>
 </html>

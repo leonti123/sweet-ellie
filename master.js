@@ -26,6 +26,8 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     faq:{title:'Частые вопросы',one:'вопрос',add:'Добавить вопрос',fields:[['q','Вопрос'],['a','Ответ','long']],label:r=>r.q,need:['q','a']},
     fills:{title:'Начинки тортов',one:'начинку',add:'Добавить начинку',fields:[['name','Название'],['text','Описание','long']],label:r=>r.name,need:['name']},
     occ:{title:'Кому дарят',one:'карточку',add:'Добавить карточку',fields:[['name','Заголовок'],['text','Текст','long']],label:r=>r.name,need:['name']},
+    stories:{title:'Истории вверху сайта',one:'историю',add:'Добавить историю',fields:[['name','Подпись под кружочком']],
+      label:r=>r.name+' · фото: '+r.imgs.split(' ').filter(Boolean).length,img:r=>r.imgs.split(' ')[0],need:['name','imgs']},
     cakes:{title:'Торты в расчёте по гостям',one:'торт',add:'Добавить торт',fields:[
       ['name','Название'],['price','Цена за кг, ₽','price'],['min','Минимальный вес, кг (можно оставить пустым)','price']],
       label:r=>r.name+(r.price?' · '+r.price+' ₽ за кг':''),need:['name','price']}
@@ -135,7 +137,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
   }
   function referenced(data=site) {
     return new Set([...Object.values(data.photos),...data.items.map(r=>r.img),...data.gallery.map(r=>r.img),
-      ...data.reviews.map(r=>r.img)].filter(Boolean))
+      ...data.reviews.map(r=>r.img),...(data.stories||[]).flatMap(r=>String(r.imgs||'').split(' '))].filter(Boolean))
   }
   function changes() {
     let count = 0
@@ -181,13 +183,14 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     site = restore ? draft.site : structuredClone(original)
     base = restore ? draft.base : original
     files = restore ? draft.files : {}
+    for (const obj of [site,base]) if (!Array.isArray(obj.stories)) obj.stories = structuredClone(original.stories || [])
     for (const obj of [site,base]) for (const k of ['texts','contacts']) for (const n in original[k]) if (!(n in obj[k])) obj[k][n] = original[k][n]
     if (site.rev===original.rev) {
       for (const path of referenced(original)) delete files[path]
     }
     sessionStorage.setItem(sessionKey,token)
     photoURL = path=>files[path] ? 'data:image/jpeg;base64,'+files[path] : path
-    editor = {edit:(k,id)=>{const row = site[k].find(r=>r.id===id); if (row) edit(k,row)}}
+    editor = {preview:id=>window.openStory?.(id),edit:(k,id)=>{const row = site[k].find(r=>r.id===id); if (row) edit(k,row)}}
     document.body.classList.add('master-active')
     renderSite()
     inlineEditing()
@@ -280,6 +283,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     where.before(box)
   }
   function addTools() {
+    bar2($('#stories'),[['Добавить историю',()=>add('stories'),'master-primary'],['Все истории',()=>list('stories')]])
     bar2($('#tabs'),[['Добавить товар',()=>add('items'),'master-primary'],['Все товары',()=>list('items')],['Категории',()=>list('cats')]])
     bar2($('#occ'),[['Карточки «Кому дарят»',()=>list('occ')]])
     bar2($('.kozuli__act'),[['Цены козуль в расчёте',prices]],'master-inline--left')
@@ -316,7 +320,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
       throw Error()
     } finally { URL.revokeObjectURL(src) }
   }
-  function pickFiles(multiple,fn) {
+  function pickFiles(multiple,fn,done) {
     const input = el('input')
     input.type = 'file'
     input.accept = 'image/*'
@@ -338,7 +342,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
         changed(true)
         renderSite()
         message(ok ? (ok>1 ? 'Добавлено фото: '+ok : 'Фото готово') : 'Не удалось открыть фото. Попробуйте JPG или PNG.')
-      } finally { setBusy(false) }
+      } finally { setBusy(false); done?.() }
     }
     input.click()
   }
@@ -396,7 +400,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
     const body = page('Режим мастера')
     body.append(el('p','Тексты и фото меняются прямо на странице: нажмите на них. Здесь всё остальное.'))
     const grid = el('div',null,'master-options')
-    for (const k of ['items','cats','gallery','reviews','faq','fills','cakes','occ']) grid.append(button(LISTS[k].title,()=>list(k)))
+    for (const k of ['stories','items','cats','gallery','reviews','faq','fills','cakes','occ']) grid.append(button(LISTS[k].title,()=>list(k)))
     grid.append(button('Цены козуль',prices),button('Контакты',contacts),button('Все тексты',texts),button('Главные фото',mainPhotos))
     body.append(grid)
     field(body,'Показывать новогодний блок с товарами категории «Новый год»',site.show,'ny',renderCards,'check')
@@ -417,6 +421,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
       ['Текст','Нажмите на любой текст на странице (он обведён пунктиром) и напишите свой. Enter — готово.'],
       ['Фото','Нажмите на фото на странице и выберите снимок из галереи телефона. Размер уменьшится сам.'],
       ['Новый товар','В каталоге кнопка «Добавить товар»: фото, название, цена, категория. Новый товар встаёт первым.'],
+      ['Истории','Кружочки вверху сайта, как в ВК. Нажмите на кружочек: можно поменять подпись, добавить фото (сразу несколько), поменять порядок или убрать фото. Первое фото видно в кружочке. Новая история: кнопка «Добавить историю».'],
       ['Фото работ','В блоке «Работы» кнопка «Добавить фото», можно выбрать сразу несколько. Новые фото встают первыми.'],
       ['Изменить или удалить','Нажмите на товар, отзыв, вопрос или фото работы. Там же кнопки «Выше», «Ниже» и «Удалить».'],
       ['Публикация','Пока вы не нажали «Опубликовать на сайте», правки видны только вам на этом телефоне. После публикации все увидят их через 1–2 минуты.']
@@ -485,13 +490,14 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
   function blank(k) {
     const row = {id:uid()}
     for (const [name,,type] of LISTS[k].fields) row[name] = type==='check' ? false : ''
+    if (k==='stories') row.imgs = ''
     if (k==='items') Object.assign(row,{cat:filter!=='all' ? filter : site.cats[0]?.id || '',top:true})
     return row
   }
   function add(k) {
     if (k==='items' && !site.cats.length) return message('Сначала добавьте категорию.')
     const row = blank(k)
-    if (k==='items' || k==='reviews') site[k].unshift(row)
+    if (k==='items' || k==='reviews' || k==='stories') site[k].unshift(row)
     else site[k].push(row)
     renderSite()
     changed()
@@ -500,12 +506,13 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
   function edit(k,row) {
     const L = LISTS[k], rows = site[k], index = rows.indexOf(row)
     const body = page(L.title,()=>list(k))
-    const redraw = ()=>{ if (k==='cats') renderTabs(); renderCards(); renderLists() }
+    const redraw = ()=>{ if (k==='cats') renderTabs(); renderCards(); renderLists(); renderStories() }
     for (const [name,label,type,hint] of L.fields) {
       if (type==='photo') photoButton(body,row,name,row[name] ? 'Заменить фото' : label)
       else if (type==='cat') field(body,label,row,name,redraw,site.cats)
       else field(body,label,row,name,redraw,type,hint)
     }
+    if (k==='stories') storyPhotos(body,row,redraw)
     if (k==='reviews' && row.img) body.append(button('Убрать фото у отзыва',()=>{row.img='';changed();redraw();edit(k,row)}))
     const actions = el('div',null,'master-options')
     for (const [label,step] of [['Выше',-1],['Ниже',1]]) {
@@ -532,13 +539,39 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
       list(k)
     },'master-delete'))
   }
+  function storyPhotos(body,row,redraw) {
+    const ph = ()=>String(row.imgs||'').split(' ').filter(Boolean)
+    const set = list=>{ row.imgs = list.join(' '); changed(); redraw(); edit('stories',row) }
+    body.append(el('p','Фото истории по порядку. Первое фото видно в кружочке. Каждое фото показывается 5 секунд.'))
+    body.append(button('Добавить фото в историю',()=>pickFiles(true,path=>{ row.imgs = [...ph(),path].join(' ') },()=>edit('stories',row)),'master-primary'))
+    const grid = el('div',null,'master-story')
+    ph().forEach((path,i,all)=>{
+      const cell = el('div'), img = el('img')
+      img.src = photoURL(path)
+      img.alt = ''
+      img.loading = 'lazy'
+      const acts = el('div')
+      const mv = (label,to)=>{ const b = button(label,()=>{ const l = ph(); [l[i],l[to]] = [l[to],l[i]]; set(l) }); b.disabled = to<0 || to>=all.length; return b }
+      const rm = button('✕',()=>{
+        if (all.length===1) return message('В истории должно остаться хотя бы одно фото. Или удалите всю историю.')
+        if (!confirm('Убрать это фото из истории?')) return
+        const l = ph(); l.splice(i,1); set(l)
+      })
+      rm.setAttribute('aria-label','Убрать фото')
+      acts.append(mv('←',i-1),mv('→',i+1),rm)
+      cell.append(img,el('span',i ? 'Фото '+(i+1) : 'В кружочке'),acts)
+      grid.append(cell)
+    })
+    body.append(grid)
+    body.append(button('Посмотреть историю',()=>{ close(); editor.preview(row.id) }))
+  }
   function valid() {
     for (const k in LISTS) {
       for (const row of site[k]) {
         const miss = LISTS[k].need.find(n=>!String(row[n] || '').trim())
         if (miss) {
           edit(k,row)
-          const label = LISTS[k].fields.find(f=>f[0]===miss)[1]
+          const label = (LISTS[k].fields.find(f=>f[0]===miss) || [,'фото'])[1]
           message('Заполните поле: '+label+'. Или удалите эту запись.')
           return false
         }

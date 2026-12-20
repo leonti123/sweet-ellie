@@ -15,8 +15,8 @@
 <link rel="preload" href="fonts/yesevaone-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image">
-<link rel="stylesheet" href="style.css?v=18">
-<link rel="stylesheet" href="master.css?v=1">
+<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="master.css?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23E0457B'/%3E%3Cpath d='M16 7c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z' fill='%23fff'/%3E%3C/svg%3E">
 <script>
 (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
@@ -64,6 +64,20 @@ document.addEventListener("click", function(e){
 </header>
 
 <main id="top">
+
+<section class="stories" aria-label="Истории">
+  <div class="wrap"><div class="stories__row" id="stories"></div></div>
+</section>
+<dialog class="sv" id="sv" aria-label="История">
+  <div class="sv__box">
+    <div class="sv__bars" id="svBars"></div>
+    <div class="sv__head"><img id="svAva" alt="" width="40" height="40"><b id="svName"></b><button class="sv__x" id="svX" aria-label="Закрыть">×</button></div>
+    <img class="sv__img" id="svImg" alt="" width="700" height="1244">
+    <button class="sv__nav sv__nav--prev" id="svPrev" aria-label="Назад"></button>
+    <button class="sv__nav sv__nav--next" id="svNext" aria-label="Дальше"></button>
+    <a class="btn sv__cta" href="#order" id="svCta">Заказать</a>
+  </div>
+</dialog>
 
 <section class="hero">
   <div class="wrap hero__in">
@@ -313,7 +327,7 @@ document.addEventListener("click", function(e){
 </dialog>
 
 <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-<script src="app.js?v=21"></script>
-<script src="master.js?v=3"></script>
+<script src="app.js?v=22"></script>
+<script src="master.js?v=4"></script>
 </body>
 </html>

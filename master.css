@@ -56,3 +56,8 @@
   .master-body{padding:14px}
   .master-photos{grid-template-columns:repeat(3,1fr)}
 }
+.master-story{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.master-story>div{display:flex;flex-direction:column;gap:4px;font-size:13px;text-align:center}
+.master-story img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:10px;display:block}
+.master-story>div>div{display:flex;gap:4px}
+.master-story>div>div button{flex:1;min-width:0;padding:6px 2px;font-size:13px}

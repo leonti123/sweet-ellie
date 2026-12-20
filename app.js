@@ -232,8 +232,72 @@ const fab = $('#fab'), orderSec = $('#order');
 const fabCheck = () => { const r = orderSec.getBoundingClientRect(); fab.classList.toggle('off', !!editor || scrollY < 650 || (r.top < innerHeight && r.bottom > 0)); };
 addEventListener('scroll', fabCheck, {passive:true});
 
+
+/* stories, как в ВК */
+const storyBox = $('#stories'), sv = $('#sv'), svImg = $('#svImg'), DUR = 5000;
+const slides = st => String(st.imgs || '').split(/\s+/).filter(Boolean);
+let seen = new Set(); try{ seen = new Set(JSON.parse(localStorage.getItem('ellie-seen') || '[]')) }catch{}
+let si = 0, pi = 0, t0 = 0, spent = 0, paused = false, raf = 0, ready = false;
+function renderStories(){
+  const list = (site.stories || []).filter(st => slides(st).length);
+  storyBox.closest('.stories').hidden = !list.length && !editor;
+  storyBox.innerHTML = list.map(st => `<button class="st${seen.has(st.id)?' st--seen':''}" type="button" data-story="${esc(st.id)}" data-edit="stories:${esc(st.id)}"><span class="st__ring"><img src="${esc(photoURL(slides(st)[0]))}" alt="" width="72" height="72"></span><span class="st__n">${esc(st.name)}</span></button>`).join('');
+}
+const shownStories = () => (site.stories || []).filter(st => slides(st).length);
+function showSlide(){
+  const st = shownStories()[si]; if(!st) return closeStory();
+  const ph = slides(st);
+  $('#svName').textContent = st.name;
+  $('#svAva').src = photoURL(ph[0]);
+  $('#svBars').innerHTML = ph.map((_,n) => `<i class="${n<pi?'done':''}"><b></b></i>`).join('');
+  ready = false; spent = 0;
+  svImg.onload = () => { ready = true; t0 = performance.now(); };
+  svImg.src = photoURL(ph[pi]);
+  if(svImg.complete && svImg.naturalWidth) svImg.onload();
+  svImg.alt = st.name + ', фото ' + (pi+1);
+  const nx = ph[pi+1] || slides(shownStories()[si+1] || {})[0]; if(nx) new Image().src = photoURL(nx);
+  if(!seen.has(st.id)){ seen.add(st.id); try{ localStorage.setItem('ellie-seen', JSON.stringify([...seen])) }catch{} }
+}
+function tick(now){
+  raf = requestAnimationFrame(tick);
+  if(!ready || paused) { t0 = now - spent; return; }
+  spent = now - t0;
+  const bar = $('#svBars').children[pi]?.firstChild;
+  if(bar) bar.style.width = Math.min(100, spent/DUR*100) + '%';
+  if(spent >= DUR) step(1);
+}
+function step(d){
+  if(!sv.open) return;
+  const ph = slides(shownStories()[si] || {});
+  pi += d;
+  if(pi >= ph.length){ si++; pi = 0; }
+  else if(pi < 0){ if(si > 0){ si--; pi = slides(shownStories()[si]).length - 1; } else pi = 0; }
+  if(si >= shownStories().length) return closeStory();
+  showSlide();
+}
+function openStory(id){
+  si = shownStories().findIndex(st => st.id === id); if(si < 0) return;
+  pi = 0; paused = false; sv.showModal(); showSlide();
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+  if(window.goal) goal('story');
+}
+function closeStory(){ cancelAnimationFrame(raf); if(sv.open) sv.close(); }
+storyBox.addEventListener('click', e => { if(editor) return; const b = e.target.closest('[data-story]'); if(b) openStory(b.dataset.story); });
+let downAt = 0, downY = 0;
+sv.addEventListener('pointerdown', e => { downAt = Date.now(); downY = e.clientY; if(e.target.closest('.sv__nav')) paused = true; });
+sv.addEventListener('pointerup', e => { paused = false; if(e.clientY - downY > 90) closeStory(); });
+sv.addEventListener('pointercancel', () => { paused = false; });
+$('#svPrev').onclick = () => { if(Date.now() - downAt < 300) step(-1); };
+$('#svNext').onclick = () => { if(Date.now() - downAt < 300) step(1); };
+$('#svX').onclick = closeStory;
+$('#svCta').onclick = () => closeStory();
+sv.addEventListener('close', () => { cancelAnimationFrame(raf); renderStories(); });
+sv.addEventListener('click', e => { if(e.target === sv) closeStory(); });
+sv.addEventListener('keydown', e => { if(e.key === 'ArrowRight') step(1); if(e.key === 'ArrowLeft') step(-1); });
+document.addEventListener('visibilitychange', () => { paused = document.hidden; });
+
 function renderSite(){
-  renderTexts(); renderContacts(); renderPhotos();
+  renderTexts(); renderContacts(); renderPhotos(); renderStories();
   renderTabs(); renderCards(); renderLists(); renderPicked(); fabCheck();
 }
 renderSite();

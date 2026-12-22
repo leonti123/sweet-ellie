@@ -503,3 +503,38 @@ p{margin:0}
   .sv__box{aspect-ratio:auto;width:100%}
 }
 .master-active .st__ring{outline:2px dashed var(--zefir);outline-offset:3px}
+
+/* Поделиться сайтом */
+.nav{align-items:center}
+.nav__share,.invite__link{border:0;background:none;color:var(--zefir-d);font:700 15px Manrope,sans-serif;cursor:pointer}
+.nav__share{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;width:42px;height:42px;border-radius:999px;background:var(--zefir-soft)}
+.nav__share:hover{background:#fff}
+.nav__share span{display:none}
+.contacts__share{margin-top:20px}
+.invite{max-width:470px}
+.invite__body{padding:30px 24px 22px}
+.invite h2{font-size:clamp(23px,6vw,30px);margin:0 36px 22px 0}
+.invite textarea{display:block;resize:vertical;line-height:1.45}
+#inviteUrl{font-weight:700;color:var(--zefir-d);font-size:15px;margin-top:8px}
+.invite .btn{padding-inline:10px;margin-top:8px}
+.invite__link{display:block;margin:auto;padding:14px 0;text-decoration:underline;text-underline-offset:3px}
+#inviteStatus{font-size:14px;color:var(--plum-2);text-align:center}
+#inviteManual{margin-top:10px}
+html:has(.invite[open]){overflow:hidden}
+@media(min-width:1101px) and (max-width:1200px){
+  .nav,.top__in{gap:14px}
+}
+@media(max-width:1100px){
+  .nav{align-items:stretch;max-height:calc(100dvh - 70px);overflow:auto}
+  .nav__share{width:100%;margin-top:10px;flex-shrink:0;font-size:16px}
+  .nav__share span{display:inline}
+}
+@media(max-width:480px){
+  .invite__body{padding:24px 18px 18px}
+  .invite h2{margin-bottom:18px}
+}
+@media(max-width:355px){
+  .top__in{gap:6px}
+  .top__cta{padding-inline:10px}
+  .logo__mark{display:none}
+}

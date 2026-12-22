@@ -301,3 +301,61 @@ function renderSite(){
   renderTabs(); renderCards(); renderLists(); renderPicked(); fabCheck();
 }
 renderSite();
+
+/* Приглашение всегда ведёт на главную, даже из режима мастера. */
+const invite = $('#invite'), inviteText = $('#inviteText'), inviteSend = $('#inviteSend');
+const inviteStatus = $('#inviteStatus'), inviteManual = $('#inviteManual');
+const inviteUrl = $('link[rel=canonical]').href;
+$('#inviteUrl').textContent = inviteUrl;
+function resetInviteStatus(){
+  inviteManual.hidden = true;
+  inviteStatus.textContent = 'Скопированный текст можно вставить в переписку в ВК, MAX или другом приложении.';
+}
+function openInvite(){
+  if(!inviteText.value.trim()){
+    inviteText.value = editor || location.hash === '#share'
+      ? 'Друзья, у меня появился сайт! Теперь на нём можно выбрать и заказать мои зефирные букеты, торты и северные козули. Заглядывайте!'
+      : 'Загляните на сайт Сладкой Элли! Здесь можно выбрать и заказать зефирные букеты, торты и северные козули в Архангельске.';
+  }
+  resetInviteStatus();
+  inviteSend.hidden = typeof navigator.share !== 'function';
+  $('#inviteCopy').classList.toggle('btn--ghost', !inviteSend.hidden);
+  invite.showModal();
+}
+async function copyInvite(linkOnly){
+  const message = linkOnly ? inviteUrl : [inviteText.value.trim(),inviteUrl].filter(Boolean).join('\n\n');
+  inviteManual.hidden = true;
+  try {
+    await navigator.clipboard.writeText(message);
+    inviteStatus.textContent = (message === inviteUrl ? 'Ссылка скопирована.' : 'Текст и ссылка скопированы.') + ' Вставьте в сообщение друзьям.';
+  } catch {
+    inviteManual.hidden = false;
+    const field = inviteManual.querySelector('textarea');
+    field.value = message;
+    field.focus();
+    field.select();
+    inviteStatus.textContent = 'Скопируйте выделенное вручную и вставьте в сообщение.';
+  }
+}
+inviteSend.onclick = async () => {
+  resetInviteStatus();
+  try {
+    await navigator.share({text:inviteText.value.trim(),url:inviteUrl});
+  } catch(error) {
+    if(error.name !== 'AbortError') inviteStatus.textContent = 'Не удалось открыть список приложений. Скопируйте текст и ссылку.';
+  }
+};
+inviteText.oninput = resetInviteStatus;
+$('#inviteCopy').onclick = () => copyInvite(false);
+$('#inviteLink').onclick = () => copyInvite(true);
+$('#inviteClose').onclick = () => invite.close();
+invite.onclick = e => { if(e.target === invite) invite.close(); };
+$$('[data-share]').forEach(button => button.onclick = openInvite);
+function checkInviteLink(){
+  if(location.hash === '#share' && !invite.open) openInvite();
+}
+invite.addEventListener('close', () => {
+  if(location.hash === '#share') history.replaceState(null,'',location.pathname + location.search);
+});
+window.addEventListener('hashchange', checkInviteLink);
+checkInviteLink();

@@ -399,6 +399,7 @@ const MASTER_URL = 'https://script.google.com/macros/s/AKfycbzxWvhdpRs0RUZyOLzS1
   function menuPage() {
     const body = page('Режим мастера')
     body.append(el('p','Тексты и фото меняются прямо на странице: нажмите на них. Здесь всё остальное.'))
+    body.append(button('Пригласить друзей',()=>{ close(); openInvite() }))
     const grid = el('div',null,'master-options')
     for (const k of ['stories','items','cats','gallery','reviews','faq','fills','cakes','occ']) grid.append(button(LISTS[k].title,()=>list(k)))
     grid.append(button('Цены козуль',prices),button('Контакты',contacts),button('Все тексты',texts),button('Главные фото',mainPhotos))

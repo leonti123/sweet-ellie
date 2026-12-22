@@ -538,3 +538,10 @@ html:has(.invite[open]){overflow:hidden}
   .top__cta{padding-inline:10px}
   .logo__mark{display:none}
 }
+.invite__apps{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -6px 6px}
+.invite__apps button{display:grid;justify-items:center;gap:6px;border:0;background:transparent;padding:5px 0;color:var(--plum);font:700 clamp(11px,3.2vw,14px) Manrope,sans-serif;cursor:pointer}
+.invite__apps svg{width:42px;height:42px}
+.invite__apps button:hover{color:var(--zefir-d)}
+.invite__apps button:hover svg{transform:translateY(-2px)}
+#inviteCode{text-align:center;color:var(--plum-2);font-size:16px}
+#inviteCode img{margin:0 auto;width:min(100%,296px);image-rendering:pixelated}

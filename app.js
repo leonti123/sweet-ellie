@@ -311,7 +311,17 @@ function resetInviteStatus(){
   inviteManual.hidden = true;
   inviteStatus.textContent = 'Скопированный текст можно вставить в переписку в ВК, MAX или другом приложении.';
 }
+function showInviteCode(show){
+  $('#inviteCompose').hidden = show;
+  $('#inviteCode').hidden = !show;
+  $('#inviteTitle').textContent = show ? 'QR-код сайта' : 'Пригласить друзей';
+  invite.scrollTop = 0;
+  if(invite.open) $(show ? '#inviteBack' : '#inviteQr').focus({preventScroll:true});
+}
+$('#inviteQr').onclick = () => showInviteCode(true);
+$('#inviteBack').onclick = () => showInviteCode(false);
 function openInvite(){
+  showInviteCode(false);
   if(!inviteText.value.trim()){
     inviteText.value = editor || location.hash === '#share'
       ? 'Друзья, у меня появился сайт! Теперь на нём можно выбрать и заказать мои зефирные букеты, торты и северные козули. Заглядывайте!'
@@ -322,8 +332,19 @@ function openInvite(){
   $('#inviteCopy').classList.toggle('btn--ghost', !inviteSend.hidden);
   invite.showModal();
 }
+function inviteMessage(){
+  return [inviteText.value.trim(),inviteUrl].filter(Boolean).join('\n\n');
+}
+function shareVia(endpoint, params){
+  const link = new URL(endpoint);
+  for(const [key,value] of Object.entries(params)) if(value) link.searchParams.set(key,value);
+  window.open(link.href, '_blank', 'noopener,noreferrer');
+}
+$('#inviteVk').onclick = () => shareVia('https://vk.ru/share.php', {url:inviteUrl,comment:inviteText.value.trim()});
+$('#inviteTg').onclick = () => shareVia('https://t.me/share/url', {url:inviteUrl,text:inviteText.value.trim()});
+$('#inviteWa').onclick = () => shareVia('https://wa.me/', {text:inviteMessage()});
 async function copyInvite(linkOnly){
-  const message = linkOnly ? inviteUrl : [inviteText.value.trim(),inviteUrl].filter(Boolean).join('\n\n');
+  const message = linkOnly ? inviteUrl : inviteMessage();
   inviteManual.hidden = true;
   try {
     await navigator.clipboard.writeText(message);

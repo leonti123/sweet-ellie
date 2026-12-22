@@ -15,7 +15,7 @@
 <link rel="preload" href="fonts/yesevaone-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/manrope-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <link rel="stylesheet" href="master.css?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23E0457B'/%3E%3Cpath d='M16 7c4 3 6 6 6 9a6 6 0 0 1-12 0c0-3 2-6 6-9z' fill='%23fff'/%3E%3C/svg%3E">
 <script>
@@ -330,17 +330,39 @@ document.addEventListener("click", function(e){
   <div class="invite__body">
     <h2 id="inviteTitle">Пригласить друзей</h2>
     <button class="dlg__x" type="button" id="inviteClose" aria-label="Закрыть" autofocus>×</button>
-    <div class="fl">
-      <label for="inviteText">Текст можно изменить</label>
-      <textarea class="ym-disable-keys" id="inviteText" rows="5"></textarea>
-      <div id="inviteUrl"></div>
+    <div id="inviteCompose">
+      <div class="fl">
+        <label for="inviteText">Текст можно изменить</label>
+        <textarea class="ym-disable-keys" id="inviteText" rows="5"></textarea>
+        <div id="inviteUrl"></div>
+      </div>
+      <div class="invite__apps">
+        <button type="button" id="inviteVk">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#07f"/><path fill="white" d="M5 10h3.8c.4 4.9 2.4 8.2 5.3 8.9V10h3.6v5.1c2.6-.3 4.7-2.7 5.5-5.1h3.6c-.7 3.2-3.1 5.7-4.9 6.7 1.8.8 4.5 3.1 5.4 6.3h-4c-.9-2.4-3-4.4-5.6-4.7V23h-.5C9.8 23 5.5 18.1 5 10Z"/></svg>ВК
+        </button>
+        <button type="button" id="inviteTg">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#239edb"/><path fill="white" d="M6.7 15.3 23 9c1.2-.5 1.7.1 1.5 1.4l-2.3 12.3c-.2 1.3-.9 1.5-2 .8l-6-4.4c-.7-.5-.6-1 .1-1.6l6.1-5.6c.4-.4.1-.6-.4-.3l-8.5 5.3c-.7.4-1.2.4-2 .2l-2.8-.9c-.6-.2-.6-.7 0-.9Z"/></svg>Telegram
+        </button>
+        <button type="button" id="inviteWa">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#16b966"/><path fill="none" stroke="white" stroke-width="1.8" d="M6.3 26l1.5-5.1A9.9 9.9 0 1 1 11.4 24.6Z"/><path fill="white" d="M12.5 10.4c.5 0 .7.2.9.7l1.1 2.5c.2.5-.3 1-.9 1.7-.3.3-.2.5 0 .9 1.1 1.7 2.1 2.4 3.6 3.1.4.2.7.1.9-.2l1.1-1.3c.2-.3.5-.3.9-.1l2.4 1.2c.4.2.3.8.1 1.5-.5 1.4-2.2 2-3.6 1.7-3.4-.7-6.1-3.1-8-6-.9-1.5-1.2-3.4 0-5 .4-.5.8-.7 1.5-.7Z"/></svg>WhatsApp
+        </button>
+        <button type="button" id="inviteQr">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ffe5ee"/><path stroke="#81254e" fill="none" stroke-width="2" d="M6 6h7v7H6zM19 6h7v7h-7zM6 19h7v7H6zm12 0h4v4h4v4m-8-4v4m7-8h2"/></svg>QR-код
+        </button>
+      </div>
+      <button class="btn btn--wide" type="button" id="inviteSend" hidden>Другие приложения</button>
+      <button class="btn btn--wide" type="button" id="inviteCopy">Скопировать текст и ссылку</button>
+      <button type="button" class="invite__link" id="inviteLink">Скопировать только ссылку</button>
+      <p id="inviteStatus" role="status"></p>
+      <div class="fl" id="inviteManual" hidden>
+        <textarea class="ym-disable-keys" aria-label="Скопируйте выделенный текст" rows="4" readonly></textarea>
+      </div>
     </div>
-    <button class="btn btn--wide" type="button" id="inviteSend" hidden>Поделиться через…</button>
-    <button class="btn btn--wide" type="button" id="inviteCopy">Скопировать текст и ссылку</button>
-    <button type="button" class="invite__link" id="inviteLink">Скопировать только ссылку</button>
-    <p id="inviteStatus" role="status"></p>
-    <div class="fl" id="inviteManual" hidden>
-      <textarea class="ym-disable-keys" aria-label="Скопируйте выделенный текст" rows="4" readonly></textarea>
+    <div id="inviteCode" hidden>
+      <p>Наведите камеру телефона на код, чтобы открыть сайт Сладкой Элли.</p>
+      <img src="img/sladkaya-elli-qr.png" alt="QR-код для перехода на сайт sladkaya-elli.ru" width="1110" height="1110">
+      <a class="btn btn--wide" href="img/sladkaya-elli-qr.png" download="sladkaya-elli-qr.png">Скачать QR-код</a>
+      <button type="button" class="invite__link" id="inviteBack">Вернуться к приглашению</button>
     </div>
   </div>
 </dialog>
@@ -351,7 +373,7 @@ document.addEventListener("click", function(e){
 </dialog>
 
 <script>document.write('<script src="data.js?v=' + Math.floor(Date.now()/60000) + '"><\/script>')</script>
-<script src="app.js?v=23"></script>
+<script src="app.js?v=24"></script>
 <script src="master.js?v=5"></script>
 </body>
 </html>
